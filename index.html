@@ -1056,7 +1056,7 @@
                     <i data-lucide="warehouse" class="w-4 h-4 text-sky-400"></i>
                     <span>Сводный склад ТМЦ и резервы (<code class="text-sky-300">1_Остатки_и_Резервы</code>)</span>
                   </h4>
-                  <p class="text-[11px] text-slate-400 mt-0.5">Фактический остаток, резервы под объекты [100], [110], [120], [102] и свободный остаток</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Фактический остаток, резервы под активные объекты и свободный остаток</p>
                 </div>
                 <div class="flex items-center gap-2">
                   <input type="text" id="supplyStockSearchInput" oninput="renderSupplyContourLive()" placeholder="Поиск ТМЦ / объекта..." class="bg-slate-900 border border-brand-border rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-500 w-44">
@@ -2187,7 +2187,7 @@
       inboxProtocolsFolderUrl: "https://drive.google.com/drive/folders/1QFoZRiohSBcQvqpNTxTpQ2tMjW0qZyD9",
       reestrUrl: "https://docs.google.com/spreadsheets/d/17dGzC3FqoScg9x4aVEQimzNiiHNafZugj7DaWtRAkyw/edit",
       planUrl: "https://docs.google.com/spreadsheets/d/1f_NxeUCudaaJjSi7tvltw_3QwS_dqlNnLGP6AGPw1uo/edit",
-      warehouseUrl: "https://docs.google.com/spreadsheets/d/1PPiNfU0t2Q_q-nnwTIaeM7XZku3D7a9jF81uJz3dg2Q/edit",
+      warehouseUrl: "https://docs.google.com/spreadsheets/d/1PPiNfU0t2Q_q-nnwTIaeM7XZku3D7a9jF81uJz3dg2Q/edit#gid=0",
       tabelUrl: "https://docs.google.com/spreadsheets/d/1LfeYhYMGoonbYQqvtsVlYOrKhFUzIaL7HN50uNvGVyk/edit",
       payrollUrl: "https://docs.google.com/spreadsheets/d/1pkGsbCan7Wa_khcHzDwxqss_DwUF0JoDP4E1zvyqg7U/edit",
       aupTabelUrl: "https://docs.google.com/spreadsheets/d/1V2oUaWbYPjYMk07sdffP7nXLTJxwlL7dVOMySFdMXJ8/edit",
@@ -2647,7 +2647,8 @@
             urlKey: 'arm100Url'
           }
         ];
-        FUNC_CONTOURS.supply.aiPrompt = `<b>🤖 Живая сводка Корпоративного ИИ (Контур Снабжения • ${syncTime || "онлайн"}):</b> Синхронизированы <b>Сводный склад ТМЦ</b> и <b>${objects.length || 5} индивидуальных АРМа объектов DEV</b> ([100], [110], [120], [102], [130]). Позиций в спецификациях АРМов: <b>${needCnt}</b>, на центральном складе: <b>${whCnt} поз.</b>, выдано в монтаж по М-29: <b>${m29Cnt} поз.</b>, дефицит к закупке: <b>${defCnt} поз.</b> Режим приема файлов из подпапок: <b>Полуавтомат («Светофор»)</b> — в буфере проверки: <b>${sc.pendingStagingCount ?? (sc.stagingTrafficLightQueue || []).length} док.</b>`;
+        const objCodesStr = objects.map(o => `[${o.code}]`).join(', ') || 'активные объекты';
+        FUNC_CONTOURS.supply.aiPrompt = `<b>🤖 Живая сводка Корпоративного ИИ (Контур Снабжения • ${syncTime || "онлайн"}):</b> Синхронизированы <b>Сводный склад ТМЦ</b> и <b>${objects.length} индивидуальных АРМ</b> (${objCodesStr}). Позиций в спецификациях: <b>${needCnt}</b>, на центральном складе: <b>${whCnt} поз.</b>, выдано в монтаж по М-29: <b>${m29Cnt} поз.</b>, дефицит к закупке: <b>${defCnt} поз.</b> В буфере проверки УПД: <b>${sc.pendingStagingCount ?? (sc.stagingTrafficLightQueue || []).length} док.</b>`;
       }
 
       // 3Б. Обновляем модули и ИИ-сводку Контура №2 (Производство) реальными данными из 6 Google Таблиц
@@ -3003,37 +3004,38 @@
         const defItems = objects.reduce((a, o) => a + (Number(o.deficitItems) || 0), 0);
         const defSum = objects.reduce((a, o) => a + (Number(o.deficitSum) || 0), 0);
         const whTotal = Number(kpi.totalWarehousePositions) || stockList.length || 0;
-        const whFree = Number(kpi.freeStockPositions) || 0;
-        const whRes = Number(kpi.reservedStockPositions) || 0;
+        const whFree = Number(kpi.freeStockPositions) || stockList.filter(i => (Number(i.freeStock) || 0) > 0).length || 0;
+        const whRes = Number(kpi.reservedStockPositions) || stockList.filter(i => (Number(i.inReserve) || 0) > 0).length || 0;
+        const whStockSum = Number(kpi.warehouseStockSum) || 0;
         const movCount = (sc.warehouseMovements || []).length + (sc.armOperationsLog || []).length;
 
         const cards = [
           {
             title: '1. Спецификация (План)',
             val: `${needItems} поз.`,
-            sub: needSum > 0 ? formatRub(needSum) : `Портфель: ${formatMln(kpi.totalContractPortfolio || 0)}`,
-            badge: `${objects.length} АРМа подключено`,
+            sub: needSum > 0 ? formatRub(needSum) : ((kpi.totalContractPortfolio || 0) > 0 ? `Портфель: ${formatMln(kpi.totalContractPortfolio)}` : `Объектов в работе: ${objects.length}`),
+            badge: `${objects.length} АРМ подключено`,
             color: 'cyan'
           },
           {
             title: '2. Сводный склад ТМЦ',
             val: `${whTotal} поз.`,
             sub: `Своб.: ${whFree} • Резерв: ${whRes}`,
-            badge: `Обеспеч.: ${kpi.stockCoverPercent ?? 100}%`,
+            badge: whStockSum > 0 ? `Остаток: ${formatRub(whStockSum)}` : `Обеспеч.: ${kpi.stockCoverPercent ?? 100}%`,
             color: 'sky'
           },
           {
             title: '3. Движение ТМЦ (Радар)',
             val: `${movCount} опер.`,
             sub: `Склад: ${(sc.warehouseMovements || []).length} • АРМы: ${(sc.armOperationsLog || []).length}`,
-            badge: 'Лист 2 Склада + Лист 5 АРМ',
+            badge: '2_Журнал_движения_ТМЦ',
             color: 'emerald'
           },
           {
             title: '4. Выдано в монтаж М-29',
             val: `${m29Items} поз.`,
-            sub: m29Sum > 0 ? formatRub(m29Sum) : (sc.m29SelectedObject ? `Черновик: ${sc.m29SelectedObject}` : 'Лист 6_Выдача_М29'),
-            badge: sc.m29Status || 'Готов к формированию',
+            sub: m29Sum > 0 ? `В БДР: ${formatRub(m29Sum)}` : (sc.m29SelectedObject ? `Черновик: ${sc.m29SelectedObject}` : 'Лист 6_Выдача_М29'),
+            badge: m29Sum > 0 ? 'Сверено с БДР (ст. 2.2)' : (sc.m29Status || 'Готов к формированию'),
             color: 'amber'
           },
           {
@@ -3066,17 +3068,25 @@
         `).join('');
       }
 
-      // 2. Живые карточки 4 индивидуальных АРМов объектов ([100], [110], [120], [102], [130])
+      // 2. Живые карточки индивидуальных АРМов объектов
       const objGrid = document.getElementById('supplyLiveObjectsGrid');
       if (objGrid) {
         objGrid.innerHTML = objects.map(o => {
           const badgeColor = o.statusClass === 'emerald' ? 'emerald' : (o.statusClass === 'rose' ? 'rose' : 'amber');
+          const statusLabel = o.status || ((o.deficitItems || 0) > 0 ? `🟡 Дефицит: ${o.deficitItems}` : '🟢 В работе');
+          const subLine = (o.contractSum || 0) > 0
+            ? `${o.systemSection || 'СМР и комплектация'} • Договор: <b class="text-slate-200 font-mono-num">${formatRub(o.contractSum)}</b>`
+            : `${o.systemSection || 'СМР и комплектация'} • Списано М-29 в БДР: <b class="text-amber-300 font-mono-num">${formatRub(o.tmcFactCost || 0)}</b>`;
           const critHtml = (o.criticalTmc && o.criticalTmc.length > 0)
             ? `<div class="mt-2 p-2 rounded-lg bg-rose-950/30 border border-rose-800/50 text-[11px] text-rose-200"><b>Дефицит ТМЦ:</b> ${o.criticalTmc.join(' • ')}</div>`
-            : `<div class="mt-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 text-[11px] text-slate-300 flex items-center justify-between">
-                 <span>Ответственные: <b>Прораб ${o.foreman}</b> • <b>Снабжение ${o.supplier}</b></span>
-                 <span class="text-cyan-300 font-mono-num">${o.contractNum || ('Д-' + o.code + '/2026')}</span>
-               </div>`;
+            : '';
+          const folderBtns = [
+            o.bdrUrl ? `<button onclick="openRealUrl('${o.bdrUrl}', 'БДР [${o.code}] ${o.name}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">📊 БДР ↗</button>` : '',
+            o.deliveryFolderUrl ? `<button onclick="openRealUrl('${o.deliveryFolderUrl}', 'Папка Поставка [${o.code}]')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer">🚚 Поставка ↗</button>` : '',
+            o.updFolderUrl ? `<button onclick="openRealUrl('${o.updFolderUrl}', 'Счета и УПД Поставщиков [${o.code}]')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 cursor-pointer">🧾 Счета и УПД ↗</button>` : '',
+            o.m29FolderUrl ? `<button onclick="openRealUrl('${o.m29FolderUrl}', 'Акты М-29 в монтаж [${o.code}]')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">🛠️ Акты М-29 ↗</button>` : '',
+            o.folderUrl ? `<button onclick="openRealUrl('${o.folderUrl}', 'Папка объекта [${o.code}]')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer">📁 Папка объекта ↗</button>` : ''
+          ].filter(Boolean).join('');
           return `
             <div class="p-4 rounded-2xl bg-brand-card/90 border border-brand-border hover:border-cyan-500/50 transition flex flex-col justify-between">
               <div>
@@ -3085,10 +3095,10 @@
                     <span class="px-2.5 py-0.5 rounded-lg bg-cyan-950 text-cyan-300 border border-cyan-700/60 font-mono-num font-bold text-xs">[${o.code}]</span>
                     <div>
                       <h4 class="text-sm font-bold text-white">${o.name}</h4>
-                      <p class="text-[11px] text-slate-400">${o.systemSection || 'СМР и комплектация'} • Договор: <b class="text-slate-200 font-mono-num">${formatRub(o.contractSum || 0)}</b></p>
+                      <p class="text-[11px] text-slate-400">${subLine}</p>
                     </div>
                   </div>
-                  <span class="px-2.5 py-1 rounded-lg bg-${badgeColor}-950 text-${badgeColor}-300 border border-${badgeColor}-700/60 text-[11px] font-bold font-mono-num">${o.status}</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-${badgeColor}-950 text-${badgeColor}-300 border border-${badgeColor}-700/60 text-[11px] font-bold font-mono-num">${statusLabel}</span>
                 </div>
 
                 <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
@@ -3126,10 +3136,7 @@
                   <span>📦 АРМ Снабжения</span>
                   <i data-lucide="external-link" class="w-3 h-3"></i>
                 </button>
-                <button onclick="openRealUrl('${o.deliveryFolderUrl}', 'Папка Поставка [${o.code}]')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer">🚚 Поставка ↗</button>
-                <button onclick="openRealUrl('${o.updFolderUrl}', 'Счета и УПД Поставщиков [${o.code}]')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 cursor-pointer">🧾 Счета и УПД ↗</button>
-                <button onclick="openRealUrl('${o.m29FolderUrl}', 'Акты М-29 в монтаж [${o.code}]')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">🛠️ Акты М-29 ↗</button>
-                <button onclick="openRealUrl('${o.tmcFolderUrl}', 'ТМЦ ТКП [${o.code}]')" class="px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer">📐 ТМЦ ТКП ↗</button>
+                ${folderBtns}
               </div>
             </div>
           `;
@@ -3145,6 +3152,7 @@
           return (it.code || '').toLowerCase().includes(searchQ) ||
                  (it.name || '').toLowerCase().includes(searchQ) ||
                  (it.category || '').toLowerCase().includes(searchQ) ||
+                 (it.objTag || '').toLowerCase().includes(searchQ) ||
                  (it.statusText || '').toLowerCase().includes(searchQ);
         });
 
@@ -3154,8 +3162,11 @@
             return `
               <tr class="hover:bg-slate-800/40">
                 <th class="py-2.5 px-3 font-semibold text-white">
-                  <span class="font-mono-num text-sky-400 text-[11px] block">${it.code}</span>
-                  <span>${it.name}</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono-num text-sky-400 text-[11px]">${it.code}</span>
+                    ${it.objTag ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-cyan-950/80 text-cyan-300 font-mono-num">${it.objTag}</span>` : ''}
+                  </div>
+                  <span class="block mt-0.5">${it.name}</span>
                 </th>
                 <td class="py-2.5 px-2 text-center text-slate-300">${it.unit}</td>
                 <td class="py-2.5 px-2 text-right font-mono-num text-white font-bold">${it.factStock}</td>
@@ -3174,18 +3185,15 @@
               <th colspan="6" class="py-3 px-3 text-left font-normal text-slate-300">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800">
                   <div>
-                    <span class="text-emerald-400 font-bold">🟢 Сводный склад синхронизирован (чистый старт переменных строк):</span>
-                    <span class="text-slate-400 block text-[11px] mt-0.5">Лист <code class="text-sky-300">1_Остатки_и_Резервы</code> готов к приему первых УПД. В <code class="text-sky-300">0_Справочник_объектов</code> подключено объектов: <b>${catObjs.length || objects.length}</b></span>
+                    <span class="text-emerald-400 font-bold">${searchQ ? '🔍 По запросу ничего не найдено' : '🟢 Сводный склад синхронизирован:'}</span>
+                    <span class="text-slate-400 block text-[11px] mt-0.5">Лист <code class="text-sky-300">1_Остатки_и_Резервы</code> • объектов в каталоге: <b>${catObjs.length || objects.length}</b></span>
                   </div>
-                  <button onclick="openRealUrl('warehouseUrl', 'Сводный склад ТМЦ и резервы')" class="px-2.5 py-1 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-700 text-[11px] font-semibold cursor-pointer shrink-0">Открыть 1_Остатки_и_Резервы ↗</button>
+                  <button onclick="openRealUrl('warehouseUrl', '1_Остатки_и_Резервы')" class="px-2.5 py-1 rounded-lg bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-700 text-[11px] font-semibold cursor-pointer shrink-0">Открыть 1_Остатки_и_Резервы ↗</button>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5">
                   ${(catObjs.length ? catObjs : objects).map(co => `
                     <div class="p-2 rounded-lg bg-slate-950/70 border border-slate-800 flex items-center justify-between text-[11px]">
-                      <div>
-                        <span class="text-cyan-300 font-mono-num font-bold">[${co.code}] ${co.name}</span>
-                        <span class="text-slate-400 block text-[10px]">Прораб: ${co.foreman || '—'} • Снабжение: ${co.supplier || '—'}</span>
-                      </div>
+                      <span class="text-cyan-300 font-mono-num font-bold">[${co.code}] ${co.name}</span>
                       <span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-mono-num">${co.status || '🟢 В работе'}</span>
                     </div>
                   `).join('')}
@@ -3843,8 +3851,8 @@
           { tag: '📋 Протокол корп. планерки №42, п.2', text: 'Проконтролировать отгрузку кабельной продукции по оплаченному счету для Объекта [102]', due: 'Срок: 30.10.2026 • На контроле' }
         ],
         modules: [
-          { title: '📊 Сводный склад ТМЦ и резервы', desc: 'Реальные остатки на центральном складе, свободный остаток и резервы под объекты [100], [110], [120], [102].', stat: '148 поз. на складе • 91.4% обеспеченность', urlKey: 'warehouseUrl' },
-          { title: '📦 Пульт АРМов комплектации объектов (100, 110, 120, 102)', desc: 'Прямой переход в спецификации объектов, выборку в монтаж (М-29), папки Счетов и УПД.', stat: '4 активных АРМа • Дефицит: 12 поз.', urlKey: 'arm100Url' }
+          { title: '📊 Сводный склад ТМЦ и резервы', desc: 'Реальные остатки на центральном складе, свободный остаток и резервы под активные объекты.', stat: 'Синхронизация с 1_Остатки_и_Резервы', urlKey: 'warehouseUrl' },
+          { title: '📦 Пульт АРМов комплектации объектов', desc: 'Прямой переход в спецификации объектов, выборку в монтаж (М-29), папки Счетов и УПД.', stat: 'Активные АРМы объектов', urlKey: 'reestrUrl' }
         ],
         aiTitle: '🤖 Корпоративный ИИ-Агент (Контур Снабжения)',
         aiPrompt: '<b>🤖 Сводка ИИ для снабженца:</b> Первоочередная задача по поручению директора №41 — допоставка <b>5 позиций ТМЦ на Объект [110]</b>. На Сводном складе имеется свободный резерв кабеля ВВГнг-LS (120 м), который можно перераспределить на Объект [102].'
@@ -4700,7 +4708,7 @@
       const ot = prod.otitbMatrix || {};
       const alertsList = (ot.criticalAlerts || []).map(a => `<b>${a.fio}</b> (${a.cert}: ${a.daysLeft} дн.)`).join('; ');
       const map = {
-        stock: `<b class="text-purple-400">🤖 Корпоративный ИИ (Снабжение • Live):</b> Синхронизированы <b>Сводный склад ТМЦ (${kpi.totalWarehousePositions || 0} поз.)</b> и <b>${objs.length || 4} индивидуальных АРМа</b> ([100] АПТ2, [110] АСКУЭМ, [120] КЦ дымоудаление, [102] 50-3154 ЭМ1). Потребность спецификаций: <b>${kpi.totalNeedItems || 0} поз.</b>, дефицит к закупке: <b>${kpi.deficitItems || 0} поз.</b> Режим подпапок: <b>Полуавтомат (Светофор)</b>.`,
+        stock: `<b class="text-purple-400">🤖 Корпоративный ИИ (Снабжение • Live):</b> Синхронизированы <b>Сводный склад ТМЦ (${kpi.totalWarehousePositions || 0} поз.)</b> и <b>${objs.length || 0} индивидуальных АРМ</b>. Потребность спецификаций: <b>${kpi.totalNeedItems || 0} поз.</b>, дефицит к закупке: <b>${kpi.deficitItems || 0} поз.</b>`,
         ks2: `<b class="text-purple-400">🤖 Корпоративный ИИ (Реестр работ, План СМР и Табель • Live):</b> Синхронизированы <b>Реестр работ и объектов 2026</b> (${objs.length || 4} объекта на сумму <b>${formatMln(kpi.totalContractPortfolio || 0)}</b>), <b>Производственный план 2026</b> (${(prod.productionPlanRows || []).length || 9} строк СМР/ТМЦ) и <b>Полевой Табель 2026</b>.`,
         otitb: `<b class="text-purple-400">🤖 Корпоративный ИИ (Штат и Матрица ОТиТБ • Live):</b> По листу <code>9_Сводный_Светофор</code> проверено <b>${ot.totalChecked || 13} чел.</b> (активны: <b>${ot.validCount ?? 10}</b>, истекают: <b>${ot.expiringCount || 0}</b>, просрочены: <b>${ot.expiredCount || 3}</b>). Требуют внимания: ${alertsList || 'Бор-ВВ, Рыж-СА, Хащ-ИС'}.`
       };
