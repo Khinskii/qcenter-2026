@@ -2972,9 +2972,9 @@
       const comp = data.company || {};
       const kpi = data.kpi || {};
       const allObjects = data.objects || [];
-      const sc = data.supplyContour || {};
-      const stockList = (data.warehouseStock && data.warehouseStock.length) ? data.warehouseStock : (sc.warehouseStock || []);
+      const stockList = data.warehouseStock || [];
       const radarList = data.radar24h || [];
+      const sc = data.supplyContour || {};
       const selectedObjFilter = (document.getElementById('objectFilterSelect') || {}).value || 'all';
 
       const objects = selectedObjFilter === 'all'
@@ -2999,7 +2999,7 @@
         const needItems = objects.reduce((a, o) => a + (Number(o.totalItems) || 0), 0);
         const needSum = objects.reduce((a, o) => a + (Number(o.needSum) || 0), 0);
         const m29Items = objects.reduce((a, o) => a + (Number(o.m29Items) || 0), 0);
-        const m29Sum = objects.reduce((a, o) => a + (Number(o.issuedM29Sum) || Number(o.tmcFactCost) || 0), 0) || Number(kpi.issuedM29Sum) || 0;
+        const m29Sum = objects.reduce((a, o) => a + (Number(o.issuedM29Sum) || 0), 0);
         const ks2Items = objects.reduce((a, o) => a + (Number(o.ks2Items) || 0), 0);
         const defItems = objects.reduce((a, o) => a + (Number(o.deficitItems) || 0), 0);
         const defSum = objects.reduce((a, o) => a + (Number(o.deficitSum) || 0), 0);
