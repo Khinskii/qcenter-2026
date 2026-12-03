@@ -243,20 +243,8 @@
               <span>📊 Сводный склад ТМЦ и резервы</span>
               <i data-lucide="external-link" class="w-3.5 h-3.5 text-sky-400"></i>
             </div>
-            <div class="p-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex items-center justify-between cursor-pointer" onclick="openRealUrl('arm100Url', 'АРМ Снабжения и КС-2 [100] АПТ2')">
-              <span>📦 АРМ комплектации [100] АПТ2</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5 text-cyan-400"></i>
-            </div>
-            <div class="p-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex items-center justify-between cursor-pointer" onclick="openRealUrl('arm110Url', 'АРМ Снабжения и КС-2 [110] АСКУЭМ')">
-              <span>📦 АРМ комплектации [110] АСКУЭМ</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5 text-cyan-400"></i>
-            </div>
-            <div class="p-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex items-center justify-between cursor-pointer" onclick="openRealUrl('arm120Url', 'АРМ Снабжения и КС-2 [120] КЦ')">
-              <span>📦 АРМ комплектации [120] КЦ дымоудаление</span>
-              <i data-lucide="external-link" class="w-3.5 h-3.5 text-cyan-400"></i>
-            </div>
-            <div class="p-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex items-center justify-between cursor-pointer" onclick="openRealUrl('arm102Url', 'АРМ Снабжения и КС-2 [102] 50-3154 ЭМ1')">
-              <span>📦 АРМ комплектации [102] 50-3154 ЭМ1</span>
+            <div class="p-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex items-center justify-between cursor-pointer" onclick="openRealUrl('reestrUrl', 'Мастер-Реестр работ 2026')">
+              <span>📑 Мастер-Реестр работ и АРМы объектов</span>
               <i data-lucide="external-link" class="w-3.5 h-3.5 text-cyan-400"></i>
             </div>
             <div class="border-t border-slate-800 pt-1 mt-1">
@@ -287,8 +275,8 @@
               <span>💳 Финансовый реестр (Сводный БДР и БДДС)</span>
               <i data-lucide="external-link" class="w-3.5 h-3.5 text-emerald-400"></i>
             </div>
-            <div class="p-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex items-center justify-between cursor-pointer" onclick="openRealUrl('bdr100Url', 'Индивидуальный БДР [100] АПТ2')">
-              <span>📊 БДР объектов ([100], [110], [120], [102], [130])</span>
+            <div class="p-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex items-center justify-between cursor-pointer" onclick="openRealUrl('reestrUrl', 'БДР активных объектов (через Мастер-Реестр)')">
+              <span>📊 БДР активных объектов</span>
               <i data-lucide="external-link" class="w-3.5 h-3.5 text-cyan-400"></i>
             </div>
             <div class="p-2 rounded-lg hover:bg-slate-800 text-xs text-slate-200 flex items-center justify-between cursor-pointer" onclick="openRealUrl('payrollUrl', 'Расчеты с персоналом 2026 (Производство)')">
@@ -316,11 +304,7 @@
           <i data-lucide="building-2" class="w-3.5 h-3.5 text-cyan-400 mr-2"></i>
           <span class="text-slate-400 mr-1.5">Объект:</span>
           <select id="objectFilterSelect" onchange="onFilterChange()" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer">
-            <option value="all" class="bg-slate-900 text-white" selected>Все объекты (4)</option>
-            <option value="100" class="bg-slate-900 text-white">[100] АПТ2 (Пожаротушение)</option>
-            <option value="110" class="bg-slate-900 text-white">[110] АСКУЭМ (Учет энергии)</option>
-            <option value="120" class="bg-slate-900 text-white">[120] КЦ дымоудаление</option>
-            <option value="102" class="bg-slate-900 text-white">[102] 50-3154 ЭМ1</option>
+            <option value="all" class="bg-slate-900 text-white" selected>Все объекты</option>
           </select>
         </div>
 
@@ -840,40 +824,8 @@
                   </tr>
                 </thead>
                 <tbody id="executiveStaffAndPayrollTbody" class="divide-y divide-brand-border/60">
-                  <tr class="hover:bg-slate-800/40">
-                    <th class="py-2.5 px-3 font-semibold text-white">Борькин В.В. <span class="text-slate-400 font-normal block text-[10px]">Электросварщик</span></th>
-                    <td class="py-2.5 px-2 text-cyan-300">[100], [102]</td>
-                    <td class="py-2.5 px-2 text-center font-mono-num text-slate-200">168 / 8 ч.</td>
-                    <td class="py-2.5 px-2 text-right font-mono-num text-emerald-400 font-semibold">96 400 ₽</td>
-                    <td class="py-2.5 px-3 text-center"><span class="px-1.5 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800/50 text-[10px]">14 дн.</span></td>
-                  </tr>
-                  <tr class="hover:bg-slate-800/40">
-                    <th class="py-2.5 px-3 font-semibold text-white">Горин А.О. <span class="text-slate-400 font-normal block text-[10px]">Монтажник СМР</span></th>
-                    <td class="py-2.5 px-2 text-cyan-300">[100], [110]</td>
-                    <td class="py-2.5 px-2 text-center font-mono-num text-slate-200">160 / 16 ч.</td>
-                    <td class="py-2.5 px-2 text-right font-mono-num text-emerald-400 font-semibold">88 200 ₽</td>
-                    <td class="py-2.5 px-3 text-center"><span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 text-[10px]">Норма</span></td>
-                  </tr>
-                  <tr class="hover:bg-slate-800/40">
-                    <th class="py-2.5 px-3 font-semibold text-white">Можар С.О. <span class="text-slate-400 font-normal block text-[10px]">Монтажник СМР</span></th>
-                    <td class="py-2.5 px-2 text-cyan-300">[120]</td>
-                    <td class="py-2.5 px-2 text-center font-mono-num text-slate-200">172 / 0 ч.</td>
-                    <td class="py-2.5 px-2 text-right font-mono-num text-emerald-400 font-semibold">94 600 ₽</td>
-                    <td class="py-2.5 px-3 text-center"><span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 text-[10px]">Норма</span></td>
-                  </tr>
-                  <tr class="hover:bg-slate-800/40">
-                    <th class="py-2.5 px-3 font-semibold text-white">Вебер А.Е. <span class="text-slate-400 font-normal block text-[10px]">Электромонтажник</span></th>
-                    <td class="py-2.5 px-2 text-cyan-300">[102], База</td>
-                    <td class="py-2.5 px-2 text-center font-mono-num text-slate-200">136 / 32 ч.</td>
-                    <td class="py-2.5 px-2 text-right font-mono-num text-emerald-400 font-semibold">79 800 ₽</td>
-                    <td class="py-2.5 px-3 text-center"><span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800/50 text-[10px]">Аттест.</span></td>
-                  </tr>
-                  <tr class="hover:bg-slate-800/40">
-                    <th class="py-2.5 px-3 font-semibold text-white">Лещинин А.В. <span class="text-slate-400 font-normal block text-[10px]">Главный инженер</span></th>
-                    <td class="py-2.5 px-2 text-purple-300">АУП (Оклад)</td>
-                    <td class="py-2.5 px-2 text-center font-mono-num text-slate-200">22 дн.</td>
-                    <td class="py-2.5 px-2 text-right font-mono-num text-emerald-400 font-semibold">110 000 ₽</td>
-                    <td class="py-2.5 px-3 text-center"><span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 text-[10px]">Норма</span></td>
+                  <tr>
+                    <td colspan="5" class="py-4 px-3 text-center text-xs text-slate-400">⏳ Синхронизация штата и допусков ОТиТБ...</td>
                   </tr>
                 </tbody>
               </table>
@@ -881,7 +833,7 @@
           </div>
 
           <div class="mt-4 pt-3 border-t border-brand-border flex items-center justify-between text-xs text-slate-400">
-            <span>Всего в штате: <b class="text-white">24 сотрудника</b> (18 Производство + 6 АУП)</span>
+            <span id="execStaffTotalFooter">Всего в штате: <b class="text-white">—</b></span>
             <button onclick="switchDashboard('bfu')" class="text-cyan-400 hover:underline font-medium">Ведомость начислений в БФУ →</button>
           </div>
         </div>
@@ -922,7 +874,7 @@
             </div>
 
             <div id="execAiOutput" class="mt-4 p-4 rounded-xl bg-slate-900/90 border border-cyan-800/40 text-xs text-slate-200 leading-relaxed min-h-[88px]">
-              <b class="text-cyan-400">👑 Сводка Руководителя:</b> Валовая маржа по БДР — <b>+8.92 млн ₽ (31.4%)</b>. По БДДС остаток ДС — <b>4.12 млн ₽</b> (+6.8% к плану). На контроле <b>4 пункта протоколов Заказчика</b> (по об. [110] требуется закрыть замечание по исп. схеме №4 сегодня до 17:00).
+              <b class="text-cyan-400">👑 Сводка Руководителя:</b> Ожидание синхронизации живых данных из Google Таблиц...
             </div>
           </div>
         </div>
@@ -2593,37 +2545,77 @@
 
       // 3. Обновляем модули и ИИ-сводку Контура №1 (Снабжение) реальными данными из Google Таблиц
       
-      // Динамическое обновление Блока 3 (Штат, Начисления и Допуски) на экране Руководителя
+      // Динамическое обновление Блока 3 (Штат, Начисления и Допуски) и Сводки на экране Руководителя
       const execStaffTbody = document.getElementById('executiveStaffAndPayrollTbody');
+      const pcExec = data.productionContour || {};
+      const staffRegExec = pcExec.staffRegistry || {};
+      const otitbExec = pcExec.otitbMatrix || {};
+      const otitbEmps = otitbExec.employees || [];
       if (execStaffTbody) {
-        const pc = data.productionContour || {};
-        const monthsData = pc.months || {};
-        const actM = pc.activeMonth || pc.defaultMonth || 'Октябрь';
-        const mInfo = monthsData[actM] || monthsData['Октябрь'] || monthsData['Январь'] || {};
-        const emps = mInfo.employees || [];
-        if (emps.length > 0) {
-          execStaffTbody.innerHTML = emps.slice(0, 10).map(e => `
-            <tr class="hover:bg-slate-800/40 cursor-pointer" onclick="openRealUrl('payrollUrl', '${e.nick}')">
-              <th class="py-2.5 px-3 font-semibold text-white">${e.nick} <span class="text-slate-400 font-normal block text-[10px]">${e.role || 'Специалист'}</span></th>
-              <td class="py-2.5 px-2 text-cyan-300">${e.unit || 'Участок'}</td>
-              <td class="py-2.5 px-2 text-center font-mono-num text-slate-200">${e.totalHours || 0} / ${e.baseHours || 0} ч.</td>
-              <td class="py-2.5 px-2 text-right font-mono-num text-emerald-400 font-semibold">${formatRub(e.totalAccrued || 0)}</td>
-              <td class="py-2.5 px-3 text-center"><span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 text-[10px]">Норма</span></td>
-            </tr>
-          `).join('');
+        if (otitbEmps.length > 0) {
+          execStaffTbody.innerHTML = otitbEmps.slice(0, 10).map(e => {
+            const stCls = e.overallStatus === 'expired' ? 'rose' : (e.overallStatus === 'expiring' ? 'amber' : 'emerald');
+            const stLabel = e.overallStatus === 'expired' ? 'Просрочен' : (e.overallStatus === 'expiring' ? 'Истекает' : 'Норма');
+            return `
+              <tr class="hover:bg-slate-800/40 cursor-pointer" onclick="openRealUrl('${e.otitbUrl || 'otitbMatrixUrl'}', '${e.fio || 'Сотрудник'}')">
+                <th class="py-2.5 px-3 font-semibold text-white">${e.fio || '—'} <span class="text-slate-400 font-normal block text-[10px]">${e.role || 'Производство'}</span></th>
+                <td class="py-2.5 px-2 text-cyan-300">${e.tabNo || 'СМР'}</td>
+                <td class="py-2.5 px-2 text-center font-mono-num text-slate-300">—</td>
+                <td class="py-2.5 px-2 text-right font-mono-num text-slate-300">—</td>
+                <td class="py-2.5 px-3 text-center"><span class="px-1.5 py-0.5 rounded bg-${stCls}-950 text-${stCls}-400 border border-${stCls}-800/50 text-[10px]">${stLabel}</span></td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          execStaffTbody.innerHTML = `<tr><td colspan="5" class="py-4 px-3 text-center text-xs text-slate-400">Штат синхронизирован (${staffRegExec.totalStaffCount || 0} чел.) — детали доступны в контуре Производства</td></tr>`;
         }
       }
+      const execFooter = document.getElementById('execStaffTotalFooter');
+      if (execFooter) {
+        const totS = staffRegExec.totalStaffCount || otitbEmps.length || 0;
+        const prodS = staffRegExec.prodStaffCount || 0;
+        const aupS = staffRegExec.aupStaffCount || 0;
+        execFooter.innerHTML = `Всего в штате: <b class="text-white">${totS} чел.</b> (${prodS} Производство + ${aupS} АУП)`;
+      }
+      const execAiOut = document.getElementById('execAiOutput');
+      if (execAiOut) {
+        const objListStr = objects.map(o => `[${o.code}] ${o.name}`).join(', ') || 'нет активных объектов';
+        const m29CostTotal = Number(kpi.issuedM29Sum) || objects.reduce((s, o) => s + (Number(o.tmcFactCost) || 0), 0);
+        const fotFactTotal = Number(kpi.totalFotFact) || (pcExec.yearTotals && pcExec.yearTotals.accruedFotRub) || 0;
+        execAiOut.innerHTML = `<b class="text-cyan-400">👑 Сводка Руководителя (${syncTime || 'онлайн'}):</b> В работе объектов: <b>${objects.length}</b> (${objListStr}). Портфель договоров: <b>${formatMln(kpi.totalContractPortfolio || 0)}</b>, КС-2: <b>${formatRub(kpi.totalFactKs2 || 0)}</b>. Списано ТМЦ в монтаж (БДР ст. 2.2): <b>${formatRub(m29CostTotal)}</b>, остаток на складе: <b>${kpi.totalWarehousePositions || 0} поз.</b> (${formatRub(kpi.warehouseStockSum || 0)}). Начисленный ФОТ: <b>${formatRub(fotFactTotal)}</b>. Допуски ОТиТБ: проверено <b>${otitbExec.totalChecked || 0}</b>, просрочено <b>${otitbExec.expiredCount || 0}</b>.`;
+      }
 
-      // Динамическое обновление модулей БФУ из реального АРМ Начислений
+      // Динамическое обновление модулей БФУ из реальных БДР и АРМ Начислений
       if (FUNC_CONTOURS.bfu) {
         const pc = data.productionContour || {};
         const yt = pc.yearTotals || {};
-        const totalAccruedFmt = formatRub(yt.totalAccrued || 0);
+        const staffReg = pc.staffRegistry || {};
+        const objTags = objects.map(o => `[${o.code}]`).join(', ') || 'активные объекты';
+        const totalM29Bdr = Number(kpi.issuedM29Sum) || objects.reduce((s, o) => s + (Number(o.tmcFactCost) || 0), 0);
+        const totalFotAccrued = Number(kpi.totalFotFact) || Number(yt.accruedFotRub) || Number(yt.totalAccrued) || 0;
+        const firstBdrUrl = (objects[0] && objects[0].bdrUrl) || 'finRegUrl';
+        FUNC_CONTOURS.bfu.tasks = [];
         FUNC_CONTOURS.bfu.modules = [
-          { title: '📊 1. Сводный БДР и Индивидуальные БДР объектов ([100], [110], [120], [102], [130])', desc: 'Автоматический расчет выручки КС-2 (без НДС), прямых затрат ТМЦ (по закупке или списанию М-29), начисленного ФОТ и чистой маржи каждого объекта.', stat: 'Выручка КС-2: 0 ₽ • Маржа БДР: 0 ₽ (0.0%)', urlKey: 'finRegUrl' },
-          { title: '💳 2. БДДС (Движение денежных средств) и Контроль ДЗ / КЗ', desc: 'План-факт остатков ДС на расчетных счетах, поступлений от заказчиков и оплат поставщикам/субподрядчикам.', stat: 'Остаток ДС: 0 ₽ • ДЗ: 0 ₽ • КЗ: 0 ₽', urlKey: 'finRegUrl' },
-          { title: '👥 3. Расчеты с персоналом 2026 (АРМ Начисления Производство и АУП)', desc: 'Начисление сдельной, почасовой и окладной части по данным Табеля, премии, суточные, удержания и ведомость выплат.', stat: `Начислено ФОТ (Сводная начислений): ${totalAccruedFmt} • Часов: ${yt.totalHours || 0} ч.`, urlKey: 'payrollUrl' }
+          {
+            title: `📊 1. Сводный и объектовые БДР (${objTags})`,
+            desc: 'Выручка КС-2 (без НДС), прямые затраты ТМЦ по актам М-29 (ст. 2.2), ФОТ и чистая маржа объектов.',
+            stat: `Выручка КС-2: ${formatRub(kpi.totalFactKs2 || 0)} • Затраты ТМЦ (М-29): ${formatRub(totalM29Bdr)}`,
+            urlKey: firstBdrUrl
+          },
+          {
+            title: '💳 2. Финансовый регистр закупок (УПД) и БДДС',
+            desc: 'Реестр себестоимости закупок по накладным УПД, контроль оплат поставщикам и движения ДС.',
+            stat: `Остаток ТМЦ на складе: ${formatRub(kpi.warehouseStockSum || 0)} (${kpi.totalWarehousePositions || 0} поз.)`,
+            urlKey: 'finRegUrl'
+          },
+          {
+            title: '👥 3. Расчеты с персоналом 2026 (ФОТ Производство и АУП)',
+            desc: 'Начисление ФОТ по данным Табеля, ведомости выплат и передача затрат в БДР.',
+            stat: `Начислено ФОТ: ${formatRub(totalFotAccrued)} • Штат: ${staffReg.totalStaffCount || 0} чел.`,
+            urlKey: 'payrollUrl'
+          }
         ];
+        FUNC_CONTOURS.bfu.aiPrompt = `<b>🤖 Живая сводка БФУ (${syncTime || 'онлайн'}):</b> Активные объекты: <b>${objTags}</b>. Затраты ТМЦ в БДР (ст. 2.2, по выдачам М-29): <b>${formatRub(totalM29Bdr)}</b>, складской остаток: <b>${formatRub(kpi.warehouseStockSum || 0)}</b>. Начисленный ФОТ: <b>${formatRub(totalFotAccrued)}</b>. Выручка КС-2: <b>${formatRub(kpi.totalFactKs2 || 0)}</b>.`;
       }
 
       if (FUNC_CONTOURS.supply) {
@@ -2641,10 +2633,10 @@
             urlKey: 'warehouseUrl'
           },
           {
-            title: '📦 Пульт 4 индивидуальных АРМов комплектации и КС-2 ([100], [110], [120], [102], [130])',
+            title: `📦 Пульт индивидуальных АРМов комплектации и КС-2 (${objects.map(o => '[' + o.code + ']').join(', ') || 'объекты'})`,
             desc: 'Сквозная комплектация по объектам, контроль дефицита к закупке, выдача в монтаж М-29 и закрытие КС-2.',
-            stat: `${objects.length || 4} АРМа (${totPortf}) • Спец.: ${needCnt} поз. • Дефицит: ${defCnt} поз.`,
-            urlKey: 'arm100Url'
+            stat: `${objects.length} АРМ (${totPortf}) • Спец.: ${needCnt} поз. • Дефицит: ${defCnt} поз.`,
+            urlKey: (objects[0] && objects[0].armUrl) || 'reestrUrl'
           }
         ];
         const objCodesStr = objects.map(o => `[${o.code}]`).join(', ') || 'активные объекты';
@@ -3884,17 +3876,14 @@
         badge: 'ФУНКЦИОНАЛЬНЫЙ ДАШБОРД №3 • БУХГАЛТЕРИЯ, ФИНАНСЫ И УЧЕТ',
         title: '💰 Дашборд БФУ (БДР, БДДС и Расчеты с персоналом)',
         subtitle: 'Рабочее место финансистов, экономистов и бухгалтерии: Сводный и объектовые БДР, БДДС, оплаты счетов и начисления ФОТ',
-        tasks: [
-          { tag: '👑 Поручение Руководителя • ПОР-ДИР-45', text: 'Согласовать и включить в реестр платежей БДДС счет №418 на кабель для Объекта [110]', due: 'Срок: 28.10.2026 • В работе (БФУ)' },
-          { tag: '🏢 Протокол корп. совещания №42, п.5', text: 'Провести сверку начисленного ФОТ за октябрь с объектовыми БДР [100], [110], [120], [102]', due: 'Срок: 31.10.2026 • На контроле' }
-        ],
+        tasks: [],
         modules: [
-          { title: '📊 1. Сводный БДР и Индивидуальные БДР объектов (100, 110, 120, 102)', desc: 'Автоматический расчет выручки КС-2 (без НДС), прямых затрат ТМЦ (по закупке или списанию М-29), начисленного ФОТ и чистой маржи каждого объекта.', stat: 'Выручка КС-2: 0 ₽ • Маржа БДР: 0 ₽ (0.0%)', urlKey: 'finRegUrl' },
-          { title: '💳 2. БДДС (Движение денежных средств) и Контроль ДЗ / КЗ', desc: 'План-факт остатков ДС на расчетных счетах, поступлений от заказчиков и оплат поставщикам/субподрядчикам.', stat: 'Остаток ДС: 0 ₽ • ДЗ: 0 ₽ • КЗ: 0 ₽', urlKey: 'finRegUrl' },
-          { title: '👥 3. Расчеты с персоналом 2026 (Производство и АУП)', desc: 'Начисление сдельной, почасовой и окладной части по данным Табеля, премии, суточные, удержания и ведомость выплат.', stat: 'Начислено ФОТ: 0 ₽ • Выплачено: 0 ₽ (Ожидание закрытия табеля)', urlKey: 'payrollUrl' }
+          { title: '📊 1. Сводный и объектовые БДР', desc: 'Автоматический расчет выручки КС-2 (без НДС), прямых затрат ТМЦ по актам М-29, начисленного ФОТ и маржи объектов.', stat: 'Синхронизация с БДР...', urlKey: 'finRegUrl' },
+          { title: '💳 2. Финансовый регистр закупок (УПД) и БДДС', desc: 'Реестр закупок ТМЦ по накладным УПД, контроль оплат поставщикам и движения ДС.', stat: 'Синхронизация с Финансовым регистром...', urlKey: 'finRegUrl' },
+          { title: '👥 3. Расчеты с персоналом 2026 (Производство и АУП)', desc: 'Начисление ФОТ по данным Табеля, ведомость выплат и передача затрат в БДР.', stat: 'Синхронизация с АРМ Начисления...', urlKey: 'payrollUrl' }
         ],
         aiTitle: '🤖 Корпоративный ИИ-Агент (Контур БФУ)',
-        aiPrompt: '<b>🤖 Сводка ИИ для БФУ:</b> Синхронизация <b>Расчетов с персоналом (Производство и АУП)</b> со <b>Сводным БДР</b> подключена: начисления формируются автоматически по факту заполнения явочных часов в Табеле прорабом.'
+        aiPrompt: '<b>🤖 Сводка БФУ:</b> Ожидание синхронизации данных из БДР, Сводного склада и Расчётов с персоналом...'
       }
     };
 
