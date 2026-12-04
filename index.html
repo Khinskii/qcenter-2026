@@ -2802,8 +2802,13 @@
           resolve(data);
         };
 
+        const qsParams = new URLSearchParams(window.location.search);
+        const activeClient = (qsParams.get('client') || 'Q-CENTER').trim().toUpperCase();
+        const activeKey = (qsParams.get('k') || '').trim();
+        const clientQuery = (activeClient && activeClient !== 'Q-CENTER') ? `&client=${encodeURIComponent(activeClient)}` : '';
+        const keyQuery = activeKey ? `&k=${encodeURIComponent(activeKey)}` : '';
         const sep = url.includes('?') ? '&' : '?';
-        script.src = `${url}${sep}callback=${callbackName}&t=${Date.now()}`;
+        script.src = `${url}${sep}callback=${callbackName}${clientQuery}${keyQuery}&t=${Date.now()}`;
         script.onerror = function(err) {
           cleanup();
           reject(err);
@@ -2838,9 +2843,12 @@
         }
       });
 
+      const activeClientTag = (new URLSearchParams(window.location.search).get('client') || 'Q-CENTER').trim().toUpperCase();
+      const cacheKeyClient = (activeClientTag === 'Q-CENTER') ? 'qcenter_last_synced_payload_v2' : ('qcenter_last_synced_payload_v2_' + activeClientTag);
+
       if (triggerType === 'open') {
         try {
-          const cachedRaw = localStorage.getItem('qcenter_last_synced_payload_v2');
+          const cachedRaw = localStorage.getItem(cacheKeyClient);
           if (cachedRaw) {
             const cachedObj = JSON.parse(cachedRaw);
             if (cachedObj && (cachedObj.company || cachedObj.objects)) {
@@ -2894,7 +2902,22 @@
 
       try {
         if (syncedData && (syncedData.company || syncedData.tenants || syncedData.objects)) {
-          try { localStorage.setItem('qcenter_last_synced_payload_v2', JSON.stringify(syncedData)); } catch (eLs) {}
+          try { localStorage.setItem(cacheKeyClient, JSON.stringify(syncedData)); } catch (eLs) {}
+          // Мультиклиентская подмена ссылок таблиц и названия компании (если открыт ?client=CODE)
+          if (syncedData.company && window.REAL_URLS) {
+            const c = syncedData.company;
+            ['reestrUrl','planUrl','finRegisterUrl','tabelUrl','payrollUrl','otitbUrl','staffUrl','corrUrl','warehouseUrl','yandexDiskUrl'].forEach(k => {
+              if (c[k]) window.REAL_URLS[k] = c[k];
+            });
+            if (c.name && activeClientTag !== 'Q-CENTER') {
+              document.title = c.name + ' • Ситуационный Центр 2026';
+              document.querySelectorAll('h1, .js-company-title').forEach(el => {
+                if (el.textContent && /Q-CENTER|Кью Центр/i.test(el.textContent)) {
+                  el.textContent = el.textContent.replace(/ООО\s*«Кью Центр»|Q-CENTER/gi, c.name);
+                }
+              });
+            }
+          }
           applyLiveDashboardPayload(syncedData, triggerType);
           const syncTs = (syncedData.syncMeta && syncedData.syncMeta.syncedAt) || (syncedData.company && syncedData.company.lastSync) || '';
           const topBadge = document.getElementById('topUpdatedBadgeText');
@@ -5369,15 +5392,17 @@
       st.textContent = "⏳ Отправка обращения в службу поддержки...";
       st.className = "text-xs rounded-lg px-3 py-2 mb-2.5 bg-blue-950 text-blue-200 border border-blue-800";
       try {
-        const dashParam = new URLSearchParams(window.location.search).get("dashboard") || "executive";
+        const qs = new URLSearchParams(window.location.search);
+        const dashParam = qs.get("dashboard") || "executive";
+        const clientParam = (qs.get("client") || "Q-CENTER").trim().toUpperCase();
         await fetch(QC_SUPPORT_CORE_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            clientTag: "Q-CENTER",
+            clientTag: clientParam,
             action: "SUPPORT_SUBMIT",
-            spreadsheetName: "Веб-Дашборд Q-CENTER",
+            spreadsheetName: "Веб-Дашборд " + clientParam,
             sheetName: "dashboard=" + dashParam,
             userEmail: author || "Веб-пользователь",
             params: {
