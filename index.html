@@ -136,7 +136,7 @@
         <!-- ПЛАШКА 1: Логотип и Наименование организации -->
         <div class="relative" id="orgSelectorWrap">
           <button onclick="toggleOrgDropdown(event)" class="flex items-center gap-3 px-4 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border border-cyan-500/40 text-white transition shadow-md cursor-pointer group">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm shadow-cyan-500/30 font-mono">
+            <div id="activeOrgBadge" class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm shadow-cyan-500/30 font-mono">
               QC
             </div>
             <div class="text-left">
@@ -2868,6 +2868,14 @@
       if (savedAppsScriptUrl && (window.location.protocol === 'file:' || savedAppsScriptUrl.includes('script.google.com'))) {
         try {
           const jsonpFast = await fetchJsonp(savedAppsScriptUrl);
+          if (jsonpFast && jsonpFast.ok === false && jsonpFast.error) {
+            const topBadgeErr = document.getElementById('topUpdatedBadgeText');
+            if (topBadgeErr) topBadgeErr.innerText = '⛔ ' + String(jsonpFast.error).slice(0, 60);
+            showMockToast('⛔ ' + jsonpFast.error);
+            if (icon) icon.classList.remove('animate-spin');
+            btnLabels.forEach(el => { el.innerText = '🔄 Обновить данные'; });
+            return;
+          }
           if (jsonpFast && (jsonpFast.ok || jsonpFast.company || jsonpFast.tenants || jsonpFast.objects)) {
             syncedData = jsonpFast;
           }
@@ -2911,11 +2919,12 @@
             });
             if (c.name && activeClientTag !== 'Q-CENTER') {
               document.title = c.name + ' • Ситуационный Центр 2026';
-              document.querySelectorAll('h1, .js-company-title').forEach(el => {
-                if (el.textContent && /Q-CENTER|Кью Центр/i.test(el.textContent)) {
-                  el.textContent = el.textContent.replace(/ООО\s*«Кью Центр»|Q-CENTER/gi, c.name);
-                }
-              });
+              const orgTitleEl = document.getElementById('activeOrgTitle');
+              if (orgTitleEl) orgTitleEl.textContent = '🏢 ' + c.name;
+              const orgBadgeEl = document.getElementById('activeOrgBadge');
+              if (orgBadgeEl) orgBadgeEl.textContent = activeClientTag.slice(0, 2);
+              const supTitleEl = document.querySelector('#qcSupportModal h3');
+              if (supTitleEl) supTitleEl.innerHTML = '<span>🆘</span> Техподдержка платформы ' + activeClientTag;
             }
           }
           applyLiveDashboardPayload(syncedData, triggerType);
